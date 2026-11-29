@@ -1,0 +1,21 @@
+{
+  "trusted": [
+    "amazon.com",
+    "bestbuy.com",
+    "walmart.com",
+    "target.com",
+    "lego.com",
+    "nordstrom.com",
+    "rei.com",
+    "nike.com"
+  ],
+  "caution": {
+    "ebay.com": "Peer-to-peer marketplace — verify seller feedback and shipping cost",
+    "etsy.com": "Independent sellers — check shop reviews and processing times",
+    "depop.com": "Peer-to-peer marketplace — verify seller ratings and item condition",
+    "aliexpress.com": "Overseas shipping (2-4 weeks) — prefer Choice sellers with 95%+ ratings"
+  },
+  "blocked": {
+    "example-untrusted-shop.com": "Known dropshipper with high chargeback/delay risk — buy from an authorized retailer instead"
+  }
+}

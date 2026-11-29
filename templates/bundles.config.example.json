@@ -1,0 +1,62 @@
+{
+  "tiers": [250, 500, 750],
+  "excludeSoldOut": true,
+  "includeShipping": false,
+  "priorityWeights": {
+    "1": 3.0,
+    "2": 2.0,
+    "3": 1.0,
+    "Unranked": 0.5
+  },
+  "bundles": [
+    {
+      "name": "Best Value Mix",
+      "subtitle": "Balanced Priority + Sale Discounts + Set Cohesion — Tiered $250 / $500 / $750",
+      "mode": "auto",
+      "tags": ["balanced", "value", "sets"],
+      "preferValue": true,
+      "preferSets": true,
+      "priorityWeights": {
+        "1": 4.0,
+        "2": 2.0,
+        "3": 1.0,
+        "Unranked": 0.5
+      }
+    },
+    {
+      "name": "Priority 1 Focus",
+      "subtitle": "Highest-Priority Must-Haves First — Tiered $250 / $500 / $750",
+      "mode": "auto",
+      "tags": ["priority-1", "must-haves"],
+      "preferValue": false,
+      "preferSets": true,
+      "priorityWeights": {
+        "1": 12.0,
+        "2": 2.0,
+        "3": 0.5,
+        "Unranked": 0.25
+      }
+    },
+    {
+      "name": "Tech + Cozy Curated",
+      "subtitle": "Hand-Picked Anchors Across Apparel and Gifts & Tech — Tiered $250 / $500 / $750",
+      "mode": "curated",
+      "tags": ["curated", "anchors"],
+      "pinned": {
+        "250": [
+          "Apparel!R2",
+          "Apparel!R3",
+          "Gifts & Tech!R2"
+        ],
+        "500": [
+          "Gifts & Tech!R3",
+          "Gifts & Tech!R4"
+        ],
+        "750": [
+          "Apparel!R4",
+          "Gifts & Tech!R6"
+        ]
+      }
+    }
+  ]
+}

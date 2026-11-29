@@ -1,0 +1,7 @@
+Category,Item,Priority,Est. Max Price,Live Price,Link,Notes,Rule
+Apparel,Fleece Pullover Hoodie,1,65.00,49.99,https://example.com/hoodie,"In Stock",Set: Loungewear
+Apparel,Matching Fleece Joggers,2,55.00,39.99,https://example.com/joggers,"In Stock",Set: Loungewear
+Gifts & Tech,Wireless Mechanical Keyboard,1,120.00,99.00,https://example.com/keyboard,"In Stock",
+Gifts & Tech,Custom PBT Keycap Set,2,35.00,29.99,https://example.com/keycaps,"In Stock",Requires: Wireless Mechanical Keyboard
+Gifts & Tech,Noise-Cancelling Headphones (Black),1,199.00,159.00,https://example.com/headphones-black,"In Stock; +$8.00 ship",Pick 1: Headphones
+Gifts & Tech,Noise-Cancelling Headphones (Silver),2,199.00,169.00,https://example.com/headphones-silver,"In Stock",Pick 1: Headphones

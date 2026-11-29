@@ -1,0 +1,34 @@
+{
+  "name": "santas-helper",
+  "version": "2.0.0",
+  "description": "Generic multi-format (.xlsx/.csv/.tsv) wishlist live price scraper, rule-aware tiered budget planner, and GitHub Pages planner.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kelvinbward/Santas-Helper.git"
+  },
+  "homepage": "https://github.com/kelvinbward/Santas-Helper#readme",
+  "bugs": {
+    "url": "https://github.com/kelvinbward/Santas-Helper/issues"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "santas-helper": "./bin/santas-helper.mjs"
+  },
+  "scripts": {
+    "scrape": "node scripts/scrape-prices.mjs",
+    "scrape:force": "node scripts/scrape-prices.mjs --force",
+    "build-budgets": "node scripts/build-budget-tabs.mjs",
+    "export-gsheets": "node scripts/export-gsheets-batch.mjs",
+    "report": "node bin/santas-helper.mjs report wishlist.csv",
+    "update": "npm run scrape && npm run build-budgets",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "playwright-core": "^1.65.1"
+  }
+}

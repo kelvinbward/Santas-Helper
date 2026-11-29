@@ -1,0 +1,9 @@
+Category,Item,Priority,Est. Max Price,Live Price,Link,Notes,Rule
+Clothes,Sample Hoodie,1,60.00,30.00,https://example.com/hoodie,"In Stock; Sale (reg $60.00)",Set: Cozy
+Clothes,Sample Sweatpants,2,55.00,27.50,https://example.com/sweats,"In Stock; Sale (reg $55.00)",Set: Cozy
+Clothes,Sold Out Jacket,1,160.00,80.00,https://example.com/jacket,Sold Out,
+Toys,Sample Blaster,2,50.00,44.97,https://example.com/blaster,In Stock,
+Toys,Extra Ammo Belt,3,20.00,17.99,https://example.com/belt,In Stock,Requires: Sample Blaster
+Toys,Collector Figure A,1,30.00,24.97,https://example.com/fig-a,"In Stock; Free shipping",Pick 1: Collector Figure
+Toys,Collector Figure B,1,30.00,22.97,https://example.com/fig-b,"In Stock; +$5.00 shipping",Pick 1: Collector Figure
+Stocking,Power Bank,1,50.00,39.99,https://example.com/powerbank,In Stock,

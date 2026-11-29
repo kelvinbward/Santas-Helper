@@ -1,0 +1,61 @@
+# Optional GitHub Actions Price Watcher for Santa's Helper
+#
+# How to enable this workflow in your own fork:
+#   1. Commit a wishlist file (e.g. `wishlist.csv` or `templates/wishlist-template.csv`)
+#      Note: root `*.xlsx` files are gitignored by default to protect personal data.
+#      If you want Actions to track a private spreadsheet, use a private fork and
+#      update `.gitignore` or store the file under a tracked path.
+#   2. Go to your repo -> Actions -> "Wishlist Price Check" -> "Run workflow"
+#      and enter your wishlist path (defaults to `templates/wishlist-template.csv`).
+#   3. To run automatically every week, uncomment the `schedule:` block below.
+
+name: Wishlist Price Check
+
+on:
+  workflow_dispatch:
+    inputs:
+      wishlist_file:
+        description: 'Path to wishlist file (.xlsx, .csv, or .tsv)'
+        required: false
+        default: 'templates/wishlist-template.csv'
+        type: string
+  # Uncomment to run automatically every Sunday at 14:00 UTC:
+  # schedule:
+  #   - cron: '0 14 * * 0'
+
+permissions:
+  contents: read
+
+jobs:
+  price-check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Scrape live prices (HTTP-only, cached)
+        env:
+          WISHLIST_FILE: ${{ inputs.wishlist_file || 'templates/wishlist-template.csv' }}
+        run: npx santas-helper scrape "$WISHLIST_FILE" --skip-browser --resume --ttl 12h
+
+      - name: Generate Markdown price report
+        env:
+          WISHLIST_FILE: ${{ inputs.wishlist_file || 'templates/wishlist-template.csv' }}
+        run: npx santas-helper report "$WISHLIST_FILE" --output report.md
+
+      - name: Upload report.md artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: wishlist-price-report
+          path: report.md
+          retention-days: 30

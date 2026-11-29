@@ -1,0 +1,15 @@
+node_modules/
+.cache/
+.santas-helper-cache.json
+*.tmp
+~$*.xlsx
+
+# Personal spreadsheets, configs, and generated outputs
+/*.xlsx
+!templates/*.xlsx
+!test/fixtures/*.xlsx
+bundles.config.json
+retailers.json
+price-history.json
+report.md
+gsheets-batch-*.json
