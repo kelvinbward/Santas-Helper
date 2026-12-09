@@ -13,3 +13,10 @@ retailers.json
 price-history.json
 report.md
 gsheets-batch-*.json
+
+# Secret Santa local data, credentials & exports
+.env
+secret-santa.config.json
+secret-santa.ledger.json
+secret-santa-out/
+secret-santa-data/

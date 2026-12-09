@@ -9,8 +9,12 @@
   - **Rule-Aware Tiered Budget Planner**: Generates cumulative tiered bundles (e.g. `$250 / $500 / $750` or `$500 / $750 / $1,000`) plus a live-formula `Overview` dashboard in `.xlsx`, respecting `Set:`, `Requires:`, and `Pick 1:` rules.
   - **Price History & Markdown Reports**: Tracks historical snapshots in `price-history.json` to highlight price drops, restocks, and newly sold-out items.
   - **Google Sheets Export**: Emits batch-update JSON (`export-gsheets`) for syncing planned workbooks into Google Sheets.
-- **GitHub Pages Web Planner (`docs/`)**:
-  - A lightweight, client-side interactive planner that runs 100% in your browser. Drop in any `.xlsx`, `.csv`, or `.tsv` file to inspect items, toggle shipping, adjust budget tiers, and explore bundles with zero data leaving your machine.
+  - **Secret Santa Organizer (`secret-santa`)**: Constraint-aware matcher (households/couples, custom exclusions, prior-year history, no reciprocal pairs), wishlist-aware budget guidelines, selectable **Blind Mode** or **Trusted Admin ("Head Elf") Mode** with anonymous Q&A relay, AES-256-GCM sealed ledgers, and SMTP / Resend / `.eml` email support.
+- **GitHub Pages Web App (`docs/`)**:
+  - **Wishlist Budget Planner (`docs/index.html`)**: 100% client-side, zero-persistence planner for `.xlsx`, `.csv`, or `.tsv` wishlists.
+  - **Secret Santa Organizer & Reveal (`docs/secret-santa.html`)**: 100% client-side, zero-persistence draw generator with self-contained encrypted `#reveal=...` links, `mailto:` / `.eml` distribution, and Head Elf Q&A relay.
+- **Optional Local Docker Container (`Dockerfile`, `docker-compose.yml`)**:
+  - Strictly for **local** use when you want persistent encrypted Secret Santa ledgers and live SMTP/Resend email dispatch from the browser UI (GitHub Pages remains 100% static with zero server persistence).
 
 ---
 
@@ -108,9 +112,166 @@ Notes containing shipping amounts such as `In Stock; +$8.00 ship` are parsed aut
 
 ---
 
+## Secret Santa (`santas-helper secret-santa`)
+
+Run constraint-aware Secret Santa gift exchanges with wishlist integration, budget guidelines, email support, and your choice of anonymity model.
+
+### Anonymity Modes
+
+- **Blind Mode (`"mode": "blind"`)**: Nobody—not even the organizer running the draw—sees who drew whom. Pairings are never printed to stdout or exposed in exported filenames, and each entry in `secret-santa.ledger.json` is encrypted with AES-256-GCM so you can still re-send a lost email (`secret-santa resend`) without peeking.
+- **Trusted Admin / "Head Elf" Mode (`"mode": "admin"`)**: Designates a trusted coordinator who can unlock the encrypted admin manifest to verify assignments, attach late wishlist details, and act as an **anonymous Q&A relay** (forwarding a giver's question to their recipient without revealing the giver's identity, and relaying the reply back).
+
+### CLI Workflow
+
+```bash
+# 1. Scaffold starter secret-santa.config.json
+npx santas-helper secret-santa init
+
+# 2. Validate participants, constraint feasibility, and wishlist-vs-budget fit
+npx santas-helper secret-santa validate secret-santa.config.json
+
+# 3. Run a dry-run draw and export ready-to-send .eml / .html previews
+npx santas-helper secret-santa draw secret-santa.config.json --dry-run --export-eml secret-santa-out
+
+# 4. Run a live draw and email every participant via SMTP or Resend API
+npx santas-helper secret-santa draw secret-santa.config.json --send --reveal-base-url https://<user>.github.io/<repo>/secret-santa.html
+
+# 5. Re-send one participant's email without re-rolling (safe in Blind Mode!)
+npx santas-helper secret-santa resend secret-santa.ledger.json --to alice@example.com --passphrase "<key>" --send
+
+# 6. Trusted Admin ("Head Elf") dashboard & anonymous Q&A relay
+npx santas-helper secret-santa admin secret-santa.ledger.json --passphrase "<key>"
+npx santas-helper secret-santa admin secret-santa.ledger.json --passphrase "<key>" --relay-question --from Alice --message "What sweater size do you wear?" --send
+```
+
+### Email Configuration (Local CLI & Local Docker Only)
+
+Copy [`.env.example`](.env.example) to `.env` (gitignored) and configure either:
+- **SMTP** (`SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`) — works with Gmail App Passwords, Outlook, Fastmail, etc.
+- **Resend API** (`RESEND_API_KEY`, `SMTP_FROM`).
+
+### GitHub Pages vs. Optional Local Docker Container
+
+| Environment | Persistence | Email Delivery |
+| :--- | :--- | :--- |
+| **GitHub Pages (`docs/secret-santa.html`)** | **Zero persistence (100% static)** — runs in-memory in the browser; download/re-upload portable JSON configs & encrypted ledgers manually. `#reveal=...` links are self-contained encrypted URL fragments. | Client-side only (`mailto:` links, copyable reveal links, `.eml` downloads). |
+| **Local Docker Container (`docker compose up`)** | **Local volume** (`./secret-santa-data:/app/data`) persisting encrypted ledgers & configs on your machine only. | Live **SMTP / Resend** email sending directly from the local UI or CLI. |
+
+```bash
+# Optional: run the local persistence & email container
+cp .env.example .env
+docker compose up --build
+# Open http://127.0.0.1:8787/secret-santa.html
+```
+
+---
+
+## Architectural Documentation
+
+Detailed system architecture and Mermaid diagrams live in [`documentation/`](documentation/) (kept separate from `docs/`, which serves the static GitHub Pages web app):
+
+- [`documentation/ARCHITECTURE.md`](documentation/ARCHITECTURE.md) — System overview, GitHub Pages vs. Local/Docker persistence boundaries, module dependency graph, and `src/` ↔ `docs/lib/` mirroring.
+- [`documentation/SECRET_SANTA.md`](documentation/SECRET_SANTA.md) — Secret Santa draw flow, Blind vs. Trusted Admin ("Head Elf") sequence diagrams, Web Crypto `#reveal=` envelope, and constraint-satisfaction matcher.
+- [`documentation/WISHLIST_PIPELINE.md`](documentation/WISHLIST_PIPELINE.md) — Multi-format I/O, two-tier price/stock scraper decision flow, and rule-aware tiered budget solver.
+
+---
+
+## Directory Structure & File Definitions
+
+Every directory includes an `AGENTS.md` maintainability guide summarizing local conventions and invariants.
+
+```text
+.
+├── AGENTS.md                        # Root architecture & privacy invariants guide
+├── Dockerfile                       # Optional local-only Node 22 Alpine container for persistence & SMTP
+├── docker-compose.yml               # Local Docker Compose stack mounting ./secret-santa-data:/app/data
+├── .dockerignore                    # Excludes personal data, .env, and node_modules from Docker builds
+├── .env.example                     # Safe template for local SMTP / Resend / passphrase env vars
+├── package.json                     # ESM package manifest, scripts, and dependencies (exceljs, playwright-core, nodemailer)
+├── bin/
+│   ├── AGENTS.md                    # CLI entrypoint conventions
+│   └── santas-helper.mjs            # Main CLI dispatcher (init, scrape, plan, report, export-gsheets, secret-santa)
+├── src/
+│   ├── AGENTS.md                    # Shared library & browser-mirroring rules
+│   ├── contracts.mjs                # Canonical ItemRecord types, column aliases, defaults, FX rates
+│   ├── io/
+│   │   ├── AGENTS.md                # Spreadsheet I/O guide
+│   │   ├── column-mapper.mjs        # Header auto-detection, --map overrides, summary-tab filtering
+│   │   ├── csv-adapter.mjs          # RFC 4180 CSV/TSV parser & serializer
+│   │   ├── xlsx-adapter.mjs         # ExcelJS .xlsx reader/writer preserving formulas & hyperlinks
+│   │   └── index.mjs                # Unified loadSpreadsheet / saveSpreadsheet facade
+│   ├── planner/
+│   │   ├── AGENTS.md                # Budget planner guide
+│   │   ├── rule-parser.mjs          # Parses Set:, Requires:, and Pick 1: directives
+│   │   ├── bundle-solver.mjs        # Auto & curated cumulative tiered budget optimizer
+│   │   ├── overview-builder.mjs     # Styled Excel budget tabs & live-formula Overview builder
+│   │   └── index.mjs                # Planner barrel exports
+│   ├── reporting/
+│   │   ├── AGENTS.md                # Reporting & export guide
+│   │   ├── price-history.mjs        # Historical price snapshots & drop/restock/OOS diffing
+│   │   ├── markdown-report.mjs      # GitHub-flavored Markdown report generator
+│   │   ├── gsheets-exporter.mjs     # Google Sheets batchUpdate JSON exporter
+│   │   └── index.mjs                # Reporting barrel exports
+│   ├── scraper/
+│   │   ├── AGENTS.md                # Scraper & caching guide
+│   │   ├── shopify-detector.mjs     # Tier-1 Shopify /products/<handle>.json fetcher
+│   │   ├── http-structured.mjs      # Tier-1 JSON-LD / OpenGraph / meta-tag extractor & FX conversion
+│   │   ├── playwright-fallback.mjs  # Tier-2 headless browser fallback via playwright-core
+│   │   ├── cache-manager.mjs        # TTL parsing & resumable checkpoint cache
+│   │   ├── retailer-trust.mjs       # trusted / caution / blocked retailer policy enforcement
+│   │   └── index.mjs                # Two-tier scraper orchestrator
+│   └── secret-santa/
+│       ├── AGENTS.md                # Secret Santa engine & privacy invariants guide
+│       ├── schema.mjs               # Canonical event config, budget presets, normalization & validation
+│       ├── matcher.mjs              # CSPRNG + MCV backtracking constraint-satisfaction solver
+│       ├── budget.mjs               # Wishlist-aware budget analyzer & gift-fit suggestions
+│       ├── crypto.mjs               # Web Crypto AES-256-GCM sealed ledgers & #reveal= URL tokens
+│       ├── email-renderer.mjs       # HTML, plain-text, RFC 5322 .eml, mailto:, and Q&A relay templates
+│       ├── mailer.mjs               # Node-only SMTP (nodemailer), Resend API, and .eml export
+│       ├── local-server.mjs         # Optional local-only HTTP server for Docker persistence & email
+│       ├── cli.mjs                  # CLI handler for `santas-helper secret-santa <subcommand>`
+│       └── index.mjs                # Secret Santa barrel exports
+├── docs/                            # GitHub Pages static web app (100% client-side, zero persistence)
+│   ├── AGENTS.md                    # Static GitHub Pages architecture guide
+│   ├── index.html                   # Interactive Wishlist Budget Planner UI
+│   ├── app.mjs                      # Wishlist Planner browser controller
+│   ├── secret-santa.html            # Secret Santa Organizer, Head Elf Relay & #reveal= UI
+│   ├── secret-santa.mjs             # Secret Santa browser controller (auto-detects optional local container)
+│   ├── help.html                    # Friendly user guide covering both Wishlist Planner & Secret Santa
+│   ├── styles.css                   # Shared Slate & Teal responsive stylesheet
+│   └── lib/                         # Browser-safe ESM mirrors of src/ modules (including lib/secret-santa/)
+├── documentation/                   # Architectural documentation & Mermaid diagrams
+│   ├── AGENTS.md                    # Architecture docs & Mermaid maintenance guide
+│   ├── ARCHITECTURE.md              # System boundaries, deployment diagram & module dependency map
+│   ├── SECRET_SANTA.md              # Blind vs. Head Elf sequences, Web Crypto envelope & matcher flow
+│   └── WISHLIST_PIPELINE.md         # 2-tier scraper, TTL cache & rule-aware tiered budget solver flows
+├── scripts/
+│   ├── AGENTS.md                    # Convenience script wrapper guide
+│   ├── scrape-prices.mjs            # npm run scrape wrapper
+│   ├── build-budget-tabs.mjs        # npm run build-budgets wrapper
+│   └── export-gsheets-batch.mjs     # npm run export-gsheets wrapper
+├── templates/
+│   ├── AGENTS.md                    # Starter template guide
+│   ├── wishlist-template.csv        # Starter CSV wishlist
+│   ├── wishlist-template.xlsx       # Starter Excel wishlist workbook
+│   ├── bundles.config.example.json  # Example bundle configuration
+│   ├── retailers.example.json       # Example retailer safety rules
+│   └── secret-santa.example.json    # Example 6-person Secret Santa event configuration
+└── test/
+    ├── AGENTS.md                    # Test suite guide
+    ├── io.test.mjs                  # Spreadsheet I/O tests
+    ├── planner.test.mjs             # Rule parser & bundle solver regression tests
+    ├── reporting.test.mjs           # Price history, Markdown report & GSheets export tests
+    ├── scraper.test.mjs             # Cache, retailer trust, structured parsing & dry-run tests
+    ├── secret-santa.test.mjs        # Matcher, budget, crypto, email, privacy & local server tests
+    └── fixtures/                    # Deterministic sample.csv and sample.xlsx fixtures
+```
+
+---
+
 ## Privacy Note
 
-Your personal wishlists and local tracking data stay private by default. The repository `.gitignore` excludes:
+Your personal wishlists, Secret Santa rosters, and local tracking data stay private by default. The repository `.gitignore` excludes:
 
 - `/*.xlsx` (root spreadsheets, while keeping `templates/*.xlsx` and `test/fixtures/*.xlsx` tracked)
 - `bundles.config.json`
@@ -119,6 +280,11 @@ Your personal wishlists and local tracking data stay private by default. The rep
 - `price-history.json`
 - `report.md`
 - `gsheets-batch-*.json`
+- `.env` (SMTP / Resend credentials)
+- `secret-santa.config.json`
+- `secret-santa.ledger.json`
+- `secret-santa-out/`
+- `secret-santa-data/`
 
 Double-check `git status` before committing if you store personal wishlists in subdirectories.
 

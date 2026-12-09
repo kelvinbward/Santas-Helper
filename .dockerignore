@@ -1,0 +1,11 @@
+node_modules
+.git
+.env
+secret-santa-data
+secret-santa-out
+secret-santa.config.json
+secret-santa.ledger.json
+*.xlsx
+!templates/*.xlsx
+price-history.json
+.santas-helper-cache.json
