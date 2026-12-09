@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Help &amp; Schema Reference — Santa's Helper</title>
-  <meta name="description" content="Instructions, spreadsheet schema, header auto-detection, bundle rule directives (Set, Requires, Pick 1), and local CLI guide for Santa's Helper.">
+  <title>How to Use — Santa's Helper</title>
+  <meta name="description" content="Simple, step-by-step guide to using Santa's Helper for Wishlist Budget Planning and Secret Santa Gift Exchanges.">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
@@ -15,211 +15,168 @@
           <span class="brand-badge" aria-hidden="true">SH</span>
           <div>
             <h1>Santa's Helper</h1>
-            <p class="subtitle">Help, Instructions &amp; Spreadsheet Schema</p>
+            <p class="subtitle">Simple Guide to Wishlist Planning &amp; Secret Santa</p>
           </div>
         </div>
         <div class="hero-actions">
-          <a href="./index.html" class="btn btn-primary">&larr; Back to Planner</a>
+          <a href="./index.html" class="btn btn-primary">Wishlist Planner</a>
+          <a href="./secret-santa.html" class="btn btn-teal">Secret Santa</a>
         </div>
       </div>
 
       <nav class="help-toc" aria-label="On this page">
-        <a href="#how-to-use">How to Use</a>
-        <a href="#schema">Spreadsheet Schema</a>
-        <a href="#rules">Rule Directives</a>
-        <a href="#shipping-stock">Shipping &amp; Stock</a>
-        <a href="#local-cli">Full Local CLI</a>
+        <a href="#wishlist-guide">Wishlist Planner</a>
+        <a href="#wishlist-tips">List Tips &amp; Rules</a>
+        <a href="#secret-santa-guide">Secret Santa</a>
+        <a href="#privacy-modes">Blind vs. Head Elf</a>
+        <a href="#faq">Common Questions</a>
       </nav>
     </div>
   </header>
 
   <main class="container main-content help-content">
-    <!-- 1. How to Use -->
-    <section id="how-to-use" class="card">
-      <h2>1. How to Use the Web Planner</h2>
+    <!-- =========================================================
+         PART 1: WISHLIST BUDGET PLANNER
+         ========================================================= -->
+    <section id="wishlist-guide" class="card">
+      <h2>Wishlist Budget Planner</h2>
       <p class="help-lead">
-        Everything in this web planner runs <strong>100% locally in your browser</strong> — your spreadsheet is never uploaded to any server.
+        Turn any gift wishlist into balanced shopping bundles that fit your budget — right in your browser, with nothing uploaded to a server.
       </p>
       <div class="help-grid">
         <div class="help-step">
-          <h3>Option A: Upload a Spreadsheet</h3>
-          <p>Drag and drop any <code>.csv</code>, <code>.tsv</code>, or <code>.xlsx</code> file onto the dropzone. For multi-tab Excel workbooks, Santa's Helper automatically skips summary/budget tabs (like <code>Overview</code>) and reads all category tabs together.</p>
+          <h3>1. Add Your List</h3>
+          <p>Drop in an Excel (<code>.xlsx</code>) or spreadsheet (<code>.csv</code>) file, paste a shared Google Sheets link, or click <strong>Try Sample Wishlist</strong> to explore first.</p>
         </div>
         <div class="help-step">
-          <h3>Option B: Paste a Public Google Sheet</h3>
-          <p>In Google Sheets, click <strong>Share &rarr; General access &rarr; Anyone with the link (Viewer)</strong>, then paste the URL into the Import box. Include <code>#gid=...</code> in the URL to target a specific tab.</p>
+          <h3>2. Set Your Budgets</h3>
+          <p>Enter one or more spending goals (like <code>150, 300, 500</code>) and choose whether to include shipping costs or hide sold-out items.</p>
         </div>
         <div class="help-step">
-          <h3>Option C: Start from the Template</h3>
-          <p>Click <strong>Download Starter Template (.csv)</strong> on the planner page to get a preformatted file with all supported columns and sample rules, or click <strong>Load Sample Wishlist</strong> to explore immediately.</p>
+          <h3>3. Compare &amp; Export</h3>
+          <p>Switch between automatically built gift combinations, see how much budget is left in each tier, and download or copy your favorite list.</p>
         </div>
       </div>
-      <p class="help-note">
-        After loading, adjust your <strong>Budget Tiers</strong> (comma-separated cumulative caps like <code>250, 500, 750</code>), toggle <strong>Include Shipping</strong> or <strong>Exclude Sold Out</strong>, switch between generated bundles, and export as CSV or Markdown.
-      </p>
     </section>
 
-    <!-- 2. Spreadsheet Schema -->
-    <section id="schema" class="card">
-      <h2>2. Spreadsheet Schema &amp; Header Auto-Detection</h2>
+    <section id="wishlist-tips" class="card">
+      <h2>Formatting Your Wishlist &amp; Helpful Rules</h2>
       <p class="help-lead">
-        Columns are detected automatically by header name (case-insensitive), so your columns can appear in any order. Only <strong>Item</strong> and <strong>Live Price</strong> (or <strong>Price</strong>) are needed for bundle planning.
+        Your columns can be in any order — Santa's Helper recognizes common column names automatically. Only <strong>Item</strong> and <strong>Price</strong> are required!
       </p>
+
       <div class="table-wrap">
         <table class="bundle-table help-table">
           <thead>
             <tr>
-              <th>Field</th>
-              <th>Required?</th>
-              <th>Auto-Detected Header Aliases</th>
-              <th>Expected Values / Format</th>
+              <th>Column</th>
+              <th>What to Put In It</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td><strong>Category</strong></td>
-              <td>Optional</td>
-              <td><code>Category</code>, <code>Group</code>, <code>Section</code>, <code>Store</code>, <code>Brand</code>, <code>Dept</code></td>
-              <td>Text label (e.g. <code>Clothes</code>, <code>Toys</code>, <code>Tech</code>). Used for category-focused bundles.</td>
+              <td><strong>Item</strong> (required)</td>
+              <td>The gift name (for example, <em>Cozy Hoodie</em> or <em>Board Game</em>).</td>
             </tr>
             <tr>
-              <td><strong>Item</strong></td>
-              <td><strong>Required</strong></td>
-              <td><code>Item</code>, <code>Name</code>, <code>Product</code>, <code>Title</code>, <code>Description</code>, <code>Item Name</code></td>
-              <td>Product name. In <code>.xlsx</code>, hyperlinks placed directly on the Item cell are also read automatically.</td>
+              <td><strong>Price</strong> (required)</td>
+              <td>The current price (for example, <code>45.00</code>).</td>
             </tr>
             <tr>
-              <td><strong>Priority</strong></td>
-              <td>Optional</td>
-              <td><code>Priority</code>, <code>Prio</code>, <code>Rank</code>, <code>Importance</code></td>
-              <td><code>1</code> (High), <code>2</code> (Medium), <code>3</code> (Low), or blank/<code>Unranked</code>.</td>
+              <td><strong>Priority</strong> (optional)</td>
+              <td><code>1</code> for top choice, <code>2</code> for medium, <code>3</code> for nice-to-have, or leave blank.</td>
             </tr>
             <tr>
-              <td><strong>Est. Max Price</strong></td>
-              <td>Optional</td>
-              <td><code>Est. Max Price</code>, <code>Est Price</code>, <code>Budget</code>, <code>MSRP</code>, <code>Target Price</code></td>
-              <td>Numeric USD (e.g. <code>59.99</code> or <code>$59.99</code>). Used to compute sale/value bonuses.</td>
+              <td><strong>Category</strong> (optional)</td>
+              <td>Group name like <em>Clothes</em>, <em>Kitchen</em>, or <em>Books</em>.</td>
             </tr>
             <tr>
-              <td><strong>Live Price</strong></td>
-              <td><strong>Required</strong></td>
-              <td><code>Live Price</code>, <code>Price</code>, <code>Current Price</code>, <code>USD</code>, <code>Cost</code>, <code>Sale Price</code></td>
-              <td>Numeric price. Rows without a price are skipped by the bundle solver.</td>
+              <td><strong>Link</strong> (optional)</td>
+              <td>Web address where the gift can be bought.</td>
             </tr>
             <tr>
-              <td><strong>Link</strong></td>
-              <td>Optional</td>
-              <td><code>Link</code>, <code>URL</code>, <code>Product URL</code>, <code>Product Link</code>, <code>Href</code>, <code>Website</code></td>
-              <td>Full <code>https://...</code> product URL. Turns Item names into clickable links in outputs.</td>
+              <td><strong>Notes</strong> (optional)</td>
+              <td>Sizes, colors, <code>Sold Out</code> (to skip unavailable items), or shipping like <code>+$8 ship</code>.</td>
             </tr>
             <tr>
-              <td><strong>Notes</strong></td>
-              <td>Optional</td>
-              <td><code>Notes</code>, <code>Status</code>, <code>Stock</code>, <code>Availability</code>, <code>Comments</code></td>
-              <td>Stock status (<code>In Stock</code>, <code>Sold Out</code>), sale info (<code>Sale (reg $60)</code>), or shipping (<code>+$7.87 shipping</code>).</td>
-            </tr>
-            <tr>
-              <td><strong>Rule</strong></td>
-              <td>Optional</td>
-              <td><code>Rule</code>, <code>Group / Rule</code>, <code>Bundle Rule</code>, <code>Set</code>, <code>Combo</code></td>
-              <td>Bundle directives: <code>Set:</code>, <code>Requires:</code>, or <code>Pick 1:</code> (see Section 3).</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="help-note">
-        <strong>Multi-tab Excel workbooks:</strong> Any sheet whose name starts with <code>Overview</code>, <code>Summary</code>, <code>Budget -</code>, <code>Wishlist Cost Analysis</code>, or <code>Price History</code> is automatically ignored when reading wishlist items.
-      </p>
-    </section>
-
-    <!-- 3. Rule Directives -->
-    <section id="rules" class="card">
-      <h2>3. Bundle Rule Directives (<code>Rule</code> Column)</h2>
-      <p class="help-lead">
-        Add directives in the optional <code>Rule</code> column (or inline inside <code>Notes</code>) to control how the planner handles matching sets, dependencies, and duplicate listings. Combine multiple rules with <code>;</code> or <code>|</code>.
-      </p>
-      <div class="table-wrap">
-        <table class="bundle-table help-table">
-          <thead>
-            <tr>
-              <th>Directive</th>
-              <th>Example</th>
-              <th>Behavior in Budget Solver</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><code>Set: &lt;name&gt;</code></td>
-              <td><code>Set: Cozy</code></td>
-              <td>Gives a cohesion bonus so items belonging to the same set are grouped together in the same budget tier when they fit.</td>
-            </tr>
-            <tr>
-              <td><code>Requires: &lt;item&gt;</code></td>
-              <td><code>Requires: Sample Blaster</code></td>
-              <td>Accessory/dependency guard — never selects this item unless the referenced item (matched by name or <code>Sheet!R#</code> ID) is also selected or bundled atomically with it.</td>
-            </tr>
-            <tr>
-              <td><code>Pick 1: &lt;group&gt;</code></td>
-              <td><code>Pick 1: Headphones</code></td>
-              <td>Mutually exclusive alternatives — picks at most one item from the group (preferring highest priority, then lowest price) and skips the rest.</td>
+              <td><strong>Rule</strong> (optional)</td>
+              <td>Special hints to keep sets together or avoid buying duplicates (see below).</td>
             </tr>
           </tbody>
         </table>
       </div>
 
-      <h3>Example CSV</h3>
-      <pre class="help-code"><code>Category,Item,Priority,Est. Max Price,Live Price,Link,Notes,Rule
-Clothes,Cozy Hoodie,1,60.00,30.00,https://example.com/hoodie,"In Stock; Sale (reg $60.00)",Set: Cozy
-Clothes,Cozy Sweatpants,2,55.00,27.50,https://example.com/sweats,"In Stock; Sale (reg $55.00)",Set: Cozy
-Toys,Foam Blaster,2,50.00,44.97,https://example.com/blaster,In Stock,
-Toys,Extra Ammo Belt,3,20.00,17.99,https://example.com/belt,In Stock,Requires: Foam Blaster
-Audio,Headphones (Listing A),1,80.00,64.99,https://example.com/hp-a,"In Stock; Free shipping",Pick 1: Headphones
-Audio,Headphones (Listing B),1,80.00,59.99,https://example.com/hp-b,"In Stock; +$8.00 shipping",Pick 1: Headphones</code></pre>
-    </section>
-
-    <!-- 4. Shipping & Stock -->
-    <section id="shipping-stock" class="card">
-      <h2>4. Shipping, Stock Status &amp; Sale Bonuses</h2>
+      <h3>Optional Gift Rules</h3>
       <ul class="help-list">
-        <li><strong>Out-of-Stock Detection:</strong> Any row whose <code>Notes</code> contains <code>Sold Out</code>, <code>Out of Stock</code>, <code>Listing ended</code>, <code>Sold</code>, <code>Discontinued</code>, or <code>Unavailable</code> is flagged out of stock and excluded by default (uncheck <em>Exclude Sold Out</em> to include them).</li>
-        <li><strong>Shipping Costs:</strong> Notes containing patterns like <code>+$7.87 shipping</code> or <code>+$15.85 ship</code> are parsed automatically. By default, budgets sum item prices only; enable <strong>Include Shipping</strong> (or <code>--include-shipping</code> in the CLI) to budget by total landed cost.</li>
-        <li><strong>Sale Value Boost:</strong> Items with <code>Sale</code> / <code>% off</code> in <code>Notes</code> or a <code>Live Price</code> below <code>Est. Max Price</code> receive a value bonus in the automatic bundle solver.</li>
+        <li><strong>Keep a matching set together:</strong> Put <code>Set: Coffee Bar</code> in the Rule column on related items so the planner tries to pick them together.</li>
+        <li><strong>Don't buy an accessory without the main gift:</strong> Put <code>Requires: Board Game</code> on an expansion pack so it is only picked if the main game is included.</li>
+        <li><strong>Pick just one option:</strong> Put <code>Pick 1: Headphones</code> on two colors or brands of the same item so you never accidentally buy both.</li>
       </ul>
     </section>
 
-    <!-- 5. Full Local CLI -->
-    <section id="local-cli" class="card">
-      <h2>5. Need Live Price &amp; Stock Scraping? Use the Local CLI</h2>
+    <!-- =========================================================
+         PART 2: SECRET SANTA GIFT EXCHANGE
+         ========================================================= -->
+    <section id="secret-santa-guide" class="card">
+      <h2>Secret Santa Gift Exchange</h2>
       <p class="help-lead">
-        Browsers block cross-origin scraping (CORS) on retail sites, so automated price &amp; stock scraping runs via the local Node.js CLI (<code>santas-helper</code>).
+        Organize a family, friend, or office Secret Santa in minutes — with couple/household exclusions, spending guidelines, wishlists, and private reveal links.
       </p>
-      <pre class="help-code"><code># Install dependencies once
-npm install
+      <div class="help-grid">
+        <div class="help-step">
+          <h3>1. Choose Your Privacy Style</h3>
+          <p>Pick <strong>Blind Mode</strong> if even the organizer shouldn't know who drew whom, or <strong>Head Elf Mode</strong> if one trusted person will help coordinate wishlists and anonymous questions.</p>
+        </div>
+        <div class="help-step">
+          <h3>2. Set a Spending Guide</h3>
+          <p>Pick a quick preset (like <em>Classic $50</em>) or type your own min, target, and max. If you add wishlist items with prices, Santa's Helper can suggest a fair budget automatically.</p>
+        </div>
+        <div class="help-step">
+          <h3>3. Add People &amp; Rules</h3>
+          <p>Enter names and emails, give couples or roommates the same <strong>Household</strong> tag so they don't draw each other, and optionally add anyone who shouldn't be paired or last year's matches.</p>
+        </div>
+        <div class="help-step">
+          <h3>4. Draw &amp; Share Private Links</h3>
+          <p>Click <strong>Draw Names</strong> to generate a unique private reveal link for each person. Copy and text their link, click <strong>Open Email</strong>, or download a ready-to-send email file.</p>
+        </div>
+      </div>
+    </section>
 
-# Scaffold starter files (wishlist.csv, bundles.config.json, retailers.json)
-npx santas-helper init
+    <section id="privacy-modes" class="card">
+      <h2>Blind Mode vs. Trusted Organizer ("Head Elf") Mode</h2>
+      <div class="help-grid">
+        <div class="help-step">
+          <h3>Blind Mode (Secret from Everyone)</h3>
+          <p>Best when the organizer is also playing and wants to be surprised! Matches are never shown on screen. You simply send each person their own private link, and only they see who they drew when they open it.</p>
+        </div>
+        <div class="help-step">
+          <h3>Trusted Organizer ("Head Elf") Mode</h3>
+          <p>Best when one trusted person coordinates the exchange. Matches stay hidden until clicked, and the Head Elf can use the built-in <strong>Anonymous Question &amp; Answer</strong> tool to forward questions (like sizing or favorite colors) without ever revealing who the Secret Santa is.</p>
+        </div>
+      </div>
+    </section>
 
-# 2-tier live scrape (dynamic Shopify JSON/JS + JSON-LD + Playwright Chrome fallback)
-npx santas-helper scrape wishlist.csv --resume --ttl 12h
-
-# Generate Excel workbook with Overview + tiered bundle tabs
-npx santas-helper plan wishlist.csv --budgets 250,500,750 --include-shipping
-
-# Generate Markdown summary with price-drop & restock alerts
-npx santas-helper report wishlist.csv --output report.md
-
-# Export narrow-range Google Sheets batch update JSON
-npx santas-helper export-gsheets wishlist_planned.xlsx</code></pre>
-      <p class="help-note">
-        The CLI also supports custom header overrides (<code>--map "livePrice=Cost,link=URL"</code>), retailer caution/warning annotations via <code>retailers.json</code>, and an optional GitHub Actions scheduled watcher (<code>.github/workflows/price-check.yml</code>).
-      </p>
+    <!-- =========================================================
+         PART 3: COMMON QUESTIONS
+         ========================================================= -->
+    <section id="faq" class="card">
+      <h2>Common Questions</h2>
+      <ul class="help-list">
+        <li><strong>Is my list or Secret Santa group stored online?</strong> No. Everything runs privately inside your web browser and disappears when you close the tab. Use <em>Save Group for Later</em> if you want to keep a copy on your own computer for next year.</li>
+        <li><strong>How do private Secret Santa reveal links work without an account?</strong> Each person's match, wishlist, and budget info is scrambled directly into their link. When they click it, their browser unscrambles it privately — no login or account needed. You can also turn on optional PIN codes for extra privacy.</li>
+        <li><strong>How do I share a Google Sheet with the Wishlist Planner?</strong> In Google Sheets, click <strong>Share</strong>, change General Access to <strong>Anyone with the link (Viewer)</strong>, copy the link, and paste it into the planner.</li>
+        <li><strong>Looking for automated price scraping, direct email sending, or Docker setup?</strong> Technical documentation for the command-line tool and optional local container lives in the project's <code>README.md</code> on GitHub.</li>
+      </ul>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span><strong>Santa's Helper</strong> &middot; MIT Licensed &middot; Pure client-side planner</span>
-      <a href="./index.html" class="footer-link">&larr; Return to Interactive Planner</a>
+      <span><strong>Santa's Helper</strong> &middot; Private, in-browser gift planning</span>
+      <div class="hero-actions">
+        <a href="./index.html" class="footer-link">Wishlist Planner</a>
+        <a href="./secret-santa.html" class="footer-link">Secret Santa</a>
+      </div>
     </div>
   </footer>
 </body>

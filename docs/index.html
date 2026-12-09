@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Santa's Helper — Interactive Wishlist Budget Planner</title>
-  <meta name="description" content="Zero-backend interactive wishlist budget planner with Set, Requires, and Pick 1 rules. Load CSV, TSV, Excel, or public Google Sheets right in your browser.">
+  <title>Santa's Helper — Wishlist &amp; Gift Budget Planner</title>
+  <meta name="description" content="Plan holiday wishlists and gift budgets privately in your browser. Upload Excel, CSV, or Google Sheets to build balanced gift bundles.">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
@@ -15,23 +15,24 @@
           <span class="brand-badge" aria-hidden="true">SH</span>
           <div>
             <h1>Santa's Helper</h1>
-            <p class="subtitle">Interactive Wishlist Budget Planner</p>
+            <p class="subtitle">Wishlist &amp; Gift Budget Planner</p>
           </div>
         </div>
         <div class="hero-actions">
-          <button type="button" id="btn-load-sample" class="btn btn-primary">Load Sample Wishlist</button>
-          <button type="button" id="btn-download-template" class="btn btn-secondary">Download Starter Template (.csv)</button>
-          <a href="./help.html" class="btn btn-secondary">Help &amp; Schema</a>
+          <a href="./secret-santa.html" class="btn btn-teal">Secret Santa</a>
+          <button type="button" id="btn-load-sample" class="btn btn-primary">Try Sample Wishlist</button>
+          <button type="button" id="btn-download-template" class="btn btn-secondary">Download Starter Sheet</button>
+          <a href="./help.html" class="btn btn-secondary">How to Use</a>
         </div>
       </div>
 
       <div class="callout-banner" role="note">
         <div class="callout-item">
           <span class="callout-dot" aria-hidden="true"></span>
-          <span><strong>100% Private &amp; Local:</strong> All parsing and bundle optimization runs directly in your browser. Your wishlist never leaves your device.</span>
+          <span><strong>100% Private:</strong> Everything runs right in your browser. Your wishlist stays on your device and is never uploaded anywhere.</span>
         </div>
         <div class="callout-item callout-cli">
-          <span>Want automated 2-tier live price &amp; stock scraping? Run <code>npx santas-helper scrape</code> locally.</span>
+          <span>Planning a group exchange? Try our <a href="./secret-santa.html" style="color:#99f6e4;font-weight:600;">Secret Santa Organizer &rarr;</a></span>
         </div>
       </div>
     </div>
@@ -41,10 +42,10 @@
     <!-- Input Panel -->
     <section class="card input-panel" aria-labelledby="input-heading">
       <div class="section-header">
-        <h2 id="input-heading">Load Your Wishlist</h2>
+        <h2 id="input-heading">1. Add Your Wishlist</h2>
         <div class="section-header-right">
           <span id="source-badge" class="source-badge hidden"></span>
-          <a href="./help.html#schema" class="schema-help-link">Supported columns &amp; rules &rarr;</a>
+          <a href="./help.html#wishlist-guide" class="schema-help-link">How to format your list &rarr;</a>
         </div>
       </div>
 
@@ -55,7 +56,7 @@
           class="dropzone"
           tabindex="0"
           role="button"
-          aria-label="Upload CSV, TSV, or Excel wishlist file"
+          aria-label="Upload an Excel or CSV wishlist file"
         >
           <input
             type="file"
@@ -70,26 +71,26 @@
               <line x1="12" y1="3" x2="12" y2="15"/>
             </svg>
           </div>
-          <p class="dropzone-title">Drop <code>.csv</code>, <code>.tsv</code>, or <code>.xlsx</code> here</p>
-          <p class="dropzone-sub">or <span class="link-like">click to choose a file</span> &middot; SheetJS loads on-demand for Excel files</p>
+          <p class="dropzone-title">Drop your spreadsheet here</p>
+          <p class="dropzone-sub">or <span class="link-like">click to choose a file</span> (Excel <code>.xlsx</code> or <code>.csv</code>)</p>
         </div>
 
         <!-- Public Google Sheets URL -->
         <div class="gsheets-box">
-          <label for="gsheets-url" class="field-label">Paste Public Google Sheets URL</label>
+          <label for="gsheets-url" class="field-label">Or Paste a Google Sheets Link</label>
           <div class="gsheets-row">
             <input
               type="url"
               id="gsheets-url"
               class="text-input"
-              placeholder="https://docs.google.com/spreadsheets/d/.../edit#gid=0"
+              placeholder="https://docs.google.com/spreadsheets/d/..."
               autocomplete="off"
               spellcheck="false"
             >
             <button type="button" id="btn-load-gsheets" class="btn btn-teal">Import</button>
           </div>
           <p class="field-hint">
-            Sheet must be shared as <em>Anyone with the link can view</em>. Optional <code>gid</code> tab parameter is preserved.
+            In Google Sheets, set sharing to <em>Anyone with the link can view</em>, then paste the link here.
           </p>
         </div>
       </div>
@@ -100,7 +101,7 @@
     <!-- Controls Bar -->
     <section class="card controls-bar" aria-label="Planner Controls">
       <div class="controls-group tiers-group">
-        <label for="tiers-input" class="field-label">Budget Tiers (USD)</label>
+        <label for="tiers-input" class="field-label">Spending Budgets ($)</label>
         <div class="tiers-row">
           <input
             type="text"
@@ -110,29 +111,28 @@
             placeholder="e.g. 150, 300, 500"
             aria-describedby="tiers-hint"
           >
-          <button type="button" id="btn-recalculate" class="btn btn-primary">Recalculate</button>
+          <button type="button" id="btn-recalculate" class="btn btn-primary">Update Bundles</button>
         </div>
-        <span id="tiers-hint" class="field-hint">Comma-separated cumulative caps (e.g. <code>150, 300, 500</code>)</span>
+        <span id="tiers-hint" class="field-hint">Enter one or more spending limits separated by commas (e.g. <code>150, 300, 500</code>)</span>
       </div>
 
       <div class="controls-toggles">
         <label class="checkbox-label">
           <input type="checkbox" id="toggle-shipping">
-          <span>Include Shipping <small>(<code>+$X ship</code> in Notes)</small></span>
+          <span>Include Shipping Costs</span>
         </label>
         <label class="checkbox-label">
           <input type="checkbox" id="toggle-exclude-oos" checked>
-          <span>Exclude Sold Out</span>
+          <span>Hide Sold-Out Items</span>
         </label>
       </div>
     </section>
 
     <!-- Empty State -->
     <section id="empty-state" class="card empty-state">
-      <h3>Ready to plan your gift tiers</h3>
+      <h3>Ready to build your gift bundles</h3>
       <p>
-        Click <strong>Load Sample Wishlist</strong> above for an instant demo featuring <code>Set:</code>,
-        <code>Requires:</code>, and <code>Pick 1:</code> bundle rules, or upload your own spreadsheet.
+        Click <strong>Try Sample Wishlist</strong> above to see how it works, or drop in your own spreadsheet to organize gifts by budget.
       </p>
     </section>
 
@@ -205,7 +205,7 @@
 
   <footer class="site-footer">
     <div class="container">
-      <span>Santa's Helper &middot; Zero-build static planner powered by pure browser ESM</span>
+      <span>Santa's Helper &middot; Private, in-browser gift planning &middot; <a href="./help.html" class="footer-link">How to Use</a></span>
     </div>
   </footer>
 

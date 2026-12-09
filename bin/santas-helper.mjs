@@ -41,6 +41,7 @@ import {
   generateMarkdownReport,
   exportGSheetsBatchFile,
 } from '../src/reporting/index.mjs';
+import { cmdSecretSanta, printSecretSantaHelp } from '../src/secret-santa/cli.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -71,6 +72,7 @@ Commands:
   plan            Build rule-aware tiered budget bundles + Overview dashboard (.xlsx)
   report          Generate a GitHub-flavored Markdown summary, diff & bundle report
   export-gsheets  Export Google Sheets batch update JSON from a planned .xlsx workbook
+  secret-santa    Run Secret Santa draws (Blind or Trusted Admin mode), wishlists & email
 
 Run "santas-helper <command> --help" for command-specific options.`);
 }
@@ -140,7 +142,9 @@ Options:
   --no-overview        Exclude the Overview dashboard tab from the batch export`,
   };
 
-  if (helps[cmd]) {
+  if (cmd === 'secret-santa') {
+    printSecretSantaHelp();
+  } else if (helps[cmd]) {
     console.log(helps[cmd]);
   } else {
     printMainHelp();
@@ -823,6 +827,9 @@ async function main() {
       break;
     case 'export-gsheets':
       await cmdExportGSheets(rest);
+      break;
+    case 'secret-santa':
+      await cmdSecretSanta(rest);
       break;
     default:
       console.error(`Unknown command: "${cmd}"\n`);
